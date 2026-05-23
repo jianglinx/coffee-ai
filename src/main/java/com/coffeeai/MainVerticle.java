@@ -10,18 +10,19 @@ import io.vertx.ext.web.handler.CorsHandler;
 public class MainVerticle extends AbstractVerticle {
     @Override
     public void start(Promise<Void> startPromise) {
-        // 创建router，用来定义接口和路由。vertx是AbstractVerticle自带的obj
+        // create router, to define interface and router.
+        // vertx obj comes from AbstractVerticle class
         Router router = Router.router(vertx);
-        // 允许跨域，前端才能调用后端
+        // allow cors, so that frontend can call backend
         router.route().handler(CorsHandler.create());
-        // 允许接收 JSON body
+        // allow receiving JSON body
         router.route().handler(BodyHandler.create());
 
-        // 注册路由
+        // register router
         ChatRouter chatRouter = new ChatRouter(vertx);
         chatRouter.register(router);
 
-        // 启动服务器
+        // start the app's httpserver
         vertx.createHttpServer()
                 .requestHandler(router)
                 .listen(8080)

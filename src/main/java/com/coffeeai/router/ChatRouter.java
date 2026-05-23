@@ -20,7 +20,7 @@ public class ChatRouter {
     }
 
     private void handleChat(io.vertx.ext.web.RoutingContext ctx) {
-        // 读取request body
+        // read request body
         JsonObject requestBody = ctx.body().asJsonObject();
         // check null message
         if(requestBody == null || !requestBody.containsKey("message") || requestBody.getString("message").isEmpty()) {
@@ -32,10 +32,12 @@ public class ChatRouter {
 
         String message = requestBody.getString("message");
 
-        // 暂时先返回一个写死的json
-        ctx.response()
-                .putHeader("content-type", "application/json")
-                .setStatusCode(200)
-                .end("{\"reply\": \"copy that! message: " + message + "\"}");
+        // call ai service
+        aiService.chat(message, reply -> {
+            ctx.response()
+                    .putHeader("content-type", "application/json")
+                    .setStatusCode(200)
+                    .end(new JsonObject().put("reply", reply).encode());
+        });
     }
 }
